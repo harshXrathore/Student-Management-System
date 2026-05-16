@@ -1,0 +1,64 @@
+@model StudentManagement.Models.Student
+@{
+    ViewData["Title"] = "Student Details";
+    var initials = $"{Model.FirstName[0]}{Model.LastName[0]}".ToUpper();
+    var gpaCss = Model.GPA >= 8.5 ? "gpa-high" : Model.GPA >= 6.5 ? "gpa-mid" : "gpa-low";
+}
+
+<div class="page-header d-flex align-items-center justify-content-between">
+    <div>
+        <h1 class="page-title"><i class="bi bi-person-badge me-2 text-warning"></i>Student Profile</h1>
+        <p class="page-subtitle">Full details for @Model.FullName</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn-primary-custom">
+            <i class="bi bi-pencil"></i> Edit
+        </a>
+        <a asp-action="Index" class="btn-ghost">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+    </div>
+</div>
+
+<div class="detail-card" style="max-width:700px;margin:0 auto;">
+    <!-- Header -->
+    <div class="d-flex align-items-center gap-3 mb-4 pb-4" style="border-bottom:1px solid var(--border)">
+        <div class="detail-avatar">@initials</div>
+        <div>
+            <h2 style="font-size:1.4rem;font-weight:700;letter-spacing:-0.02em;margin:0">@Model.FullName</h2>
+            <div style="color:var(--text-secondary);font-size:0.875rem;margin-top:4px">@Model.Email</div>
+            <div class="d-flex gap-2 mt-2">
+                <span class="badge-status @(Model.IsActive ? "badge-active" : "badge-inactive")">
+                    @(Model.IsActive ? "Active" : "Inactive")
+                </span>
+                <span class="gpa-badge @gpaCss">GPA @Model.GPA.ToString("F1")</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Details -->
+    <div class="detail-row"><span class="detail-key">Course</span><span class="detail-value">@Model.Course</span></div>
+    <div class="detail-row">
+        <span class="detail-key">Date of Birth</span>
+        <span class="detail-value" style="font-family:'JetBrains Mono',monospace">
+            @Model.DateOfBirth.ToString("dd MMM yyyy") &nbsp;
+            <span style="color:var(--text-secondary)">(Age @Model.Age)</span>
+        </span>
+    </div>
+    <div class="detail-row">
+        <span class="detail-key">Enrolled On</span>
+        <span class="detail-value" style="font-family:'JetBrains Mono',monospace">@Model.EnrollmentDate.ToString("dd MMM yyyy")</span>
+    </div>
+    <div class="detail-row">
+        <span class="detail-key">Phone</span>
+        <span class="detail-value" style="font-family:'JetBrains Mono',monospace">@(Model.PhoneNumber ?? "—")</span>
+    </div>
+    <div class="detail-row">
+        <span class="detail-key">GPA</span>
+        <span class="detail-value"><span class="gpa-badge @gpaCss">@Model.GPA.ToString("F2")</span></span>
+    </div>
+    <div class="detail-row">
+        <span class="detail-key">Student ID</span>
+        <span class="detail-value" style="font-family:'JetBrains Mono',monospace;color:var(--text-secondary)">#@Model.Id.ToString("D5")</span>
+    </div>
+</div>

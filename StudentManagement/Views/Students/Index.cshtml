@@ -1,0 +1,176 @@
+@model IEnumerable<StudentManagement.Models.Student>
+@{
+    ViewData["Title"] = "Students";
+}
+
+<div class="page-header d-flex align-items-center justify-content-between">
+    <div>
+        <h1 class="page-title"><i class="bi bi-people me-2 text-warning"></i>Students</h1>
+        <p class="page-subtitle">Manage all enrolled students</p>
+    </div>
+    <a asp-action="Create" class="btn-primary-custom">
+        <i class="bi bi-person-plus-fill"></i> Add Student
+    </a>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon amber"><i class="bi bi-people-fill"></i></div>
+            <div>
+                <div class="stat-value">@ViewData["TotalStudents"]</div>
+                <div class="stat-label">Total Students</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon emerald"><i class="bi bi-check-circle-fill"></i></div>
+            <div>
+                <div class="stat-value">@ViewData["ActiveStudents"]</div>
+                <div class="stat-label">Active Students</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon sky"><i class="bi bi-star-fill"></i></div>
+            <div>
+                <div class="stat-value">@ViewData["AvgGPA"]</div>
+                <div class="stat-label">Average GPA</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Bar -->
+<div class="filter-bar mb-4">
+    <form asp-action="Index" method="get" class="row g-2 align-items-center">
+        <div class="col-md-4">
+            <div class="input-group">
+                <span class="input-group-text" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.07);border-right:none;color:var(--text-secondary);">
+                    <i class="bi bi-search"></i>
+                </span>
+                <input type="text" name="searchString" value="@ViewData["CurrentSearch"]"
+                       class="form-control" placeholder="Search by name or email..." style="border-left:none;" />
+            </div>
+        </div>
+        <div class="col-md-3">
+            <select name="courseFilter" class="form-select">
+                <option value="">All Courses</option>
+                @foreach (var course in (List<string>)ViewData["Courses"]!)
+                {
+                    <option value="@course" selected="@(ViewData["CurrentCourse"]?.ToString() == course)">@course</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="statusFilter" class="form-select">
+                <option value="">All Status</option>
+                <option value="active"   selected="@(ViewData["CurrentStatus"]?.ToString() == "active")">Active</option>
+                <option value="inactive" selected="@(ViewData["CurrentStatus"]?.ToString() == "inactive")">Inactive</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn-primary-custom flex-grow-1">
+                <i class="bi bi-funnel-fill"></i> Filter
+            </button>
+            <a asp-action="Index" class="btn-ghost">
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </a>
+        </div>
+        <input type="hidden" name="sortOrder" value="@ViewData["CurrentSort"]" />
+    </form>
+</div>
+
+<!-- Table -->
+<div class="table-card">
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <i class="bi bi-person-x"></i>
+            <h5 style="color:var(--text-primary)">No students found</h5>
+            <p>Try adjusting your filters or <a asp-action="Create" style="color:var(--amber)">add a new student</a>.</p>
+        </div>
+    }
+    else
+    {
+        <table class="table">
+            <thead>
+                <tr>
+                    <th><a asp-action="Index" asp-route-sortOrder="@ViewData["NameSortParam"]"
+                           asp-route-searchString="@ViewData["CurrentSearch"]"
+                           asp-route-courseFilter="@ViewData["CurrentCourse"]"
+                           asp-route-statusFilter="@ViewData["CurrentStatus"]"
+                           class="sort-link">Student <i class="bi bi-chevron-expand"></i></a></th>
+                    <th>Course</th>
+                    <th><a asp-action="Index" asp-route-sortOrder="@ViewData["GpaSortParam"]"
+                           asp-route-searchString="@ViewData["CurrentSearch"]"
+                           asp-route-courseFilter="@ViewData["CurrentCourse"]"
+                           asp-route-statusFilter="@ViewData["CurrentStatus"]"
+                           class="sort-link">GPA <i class="bi bi-chevron-expand"></i></a></th>
+                    <th><a asp-action="Index" asp-route-sortOrder="@ViewData["EnrollSortParam"]"
+                           asp-route-searchString="@ViewData["CurrentSearch"]"
+                           asp-route-courseFilter="@ViewData["CurrentCourse"]"
+                           asp-route-statusFilter="@ViewData["CurrentStatus"]"
+                           class="sort-link">Enrolled <i class="bi bi-chevron-expand"></i></a></th>
+                    <th>Age</th>
+                    <th>Status</th>
+                    <th style="text-align:right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var student in Model)
+                {
+                    var initials = $"{student.FirstName[0]}{student.LastName[0]}".ToUpper();
+                    var gpaCss = student.GPA >= 8.5 ? "gpa-high" : student.GPA >= 6.5 ? "gpa-mid" : "gpa-low";
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="student-avatar">@initials</div>
+                                <div>
+                                    <div style="font-weight:600">@student.FullName</div>
+                                    <div style="font-size:0.78rem;color:var(--text-secondary)">@student.Email</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="color:var(--text-secondary)">@student.Course</td>
+                        <td><span class="gpa-badge @gpaCss">@student.GPA.ToString("F1")</span></td>
+                        <td style="font-family:'JetBrains Mono',monospace;font-size:0.8rem;color:var(--text-secondary)">
+                            @student.EnrollmentDate.ToString("MMM yyyy")
+                        </td>
+                        <td style="color:var(--text-secondary)">@student.Age yrs</td>
+                        <td>
+                            <span class="badge-status @(student.IsActive ? "badge-active" : "badge-inactive")">
+                                @(student.IsActive ? "Active" : "Inactive")
+                            </span>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-1 justify-content-end">
+                                <a asp-action="Details" asp-route-id="@student.Id" class="btn-icon btn-icon-view" title="View">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a asp-action="Edit" asp-route-id="@student.Id" class="btn-icon btn-icon-edit" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form asp-action="ToggleStatus" method="post" style="display:inline">
+                                    <input type="hidden" name="id" value="@student.Id" />
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn-icon"
+                                            style="background:rgba(56,189,248,0.08);color:var(--sky);border:1px solid rgba(56,189,248,0.15);"
+                                            title="Toggle Status">
+                                        <i class="bi bi-@(student.IsActive ? "pause" : "play")"></i>
+                                    </button>
+                                </form>
+                                <a asp-action="Delete" asp-route-id="@student.Id" class="btn-icon btn-icon-delete" title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

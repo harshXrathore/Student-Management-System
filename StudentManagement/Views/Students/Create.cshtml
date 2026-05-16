@@ -1,0 +1,107 @@
+@model StudentManagement.Models.Student
+@{
+    bool isEdit = Model.Id != 0;
+    ViewData["Title"] = isEdit ? "Edit Student" : "Add Student";
+}
+
+<div class="page-header">
+    <h1 class="page-title">
+        <i class="bi bi-@(isEdit ? "pencil-square" : "person-plus-fill") me-2 text-warning"></i>
+        @(isEdit ? "Edit Student" : "Add New Student")
+    </h1>
+    <p class="page-subtitle">@(isEdit ? "Update student information" : "Fill in the details to enroll a new student")</p>
+</div>
+
+<div class="form-card">
+    <form asp-action="@(isEdit ? "Edit" : "Create")" method="post">
+        @Html.AntiForgeryToken()
+        @if (isEdit) { <input type="hidden" asp-for="Id" /> }
+
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3" style="font-size:0.85rem;"></div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label asp-for="FirstName" class="form-label"></label>
+                <input asp-for="FirstName" class="form-control" placeholder="e.g. Aarav" />
+                <span asp-validation-for="FirstName" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="LastName" class="form-label"></label>
+                <input asp-for="LastName" class="form-control" placeholder="e.g. Sharma" />
+                <span asp-validation-for="LastName" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" type="email" class="form-control" placeholder="student@email.com" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="PhoneNumber" class="form-label"></label>
+                <input asp-for="PhoneNumber" class="form-control" placeholder="9876543210" />
+                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label asp-for="DateOfBirth" class="form-label"></label>
+                <input asp-for="DateOfBirth" type="date" class="form-control" />
+                <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="EnrollmentDate" class="form-label"></label>
+                <input asp-for="EnrollmentDate" type="date" class="form-control" />
+                <span asp-validation-for="EnrollmentDate" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-8">
+                <label asp-for="Course" class="form-label"></label>
+                <input asp-for="Course" class="form-control" list="courseList" placeholder="e.g. Computer Science" />
+                <datalist id="courseList">
+                    <option value="Computer Science" />
+                    <option value="Electronics Engineering" />
+                    <option value="Mechanical Engineering" />
+                    <option value="Civil Engineering" />
+                    <option value="Data Science" />
+                    <option value="Biotechnology" />
+                    <option value="Business Administration" />
+                </datalist>
+                <span asp-validation-for="Course" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="GPA" class="form-label"></label>
+                <input asp-for="GPA" type="number" step="0.1" min="0" max="10" class="form-control" placeholder="0.0 – 10.0" />
+                <span asp-validation-for="GPA" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <div class="form-check" style="display:flex;align-items:center;gap:0.5rem;">
+                <input asp-for="IsActive" class="form-check-input" type="checkbox"
+                       style="width:18px;height:18px;border-radius:5px;accent-color:var(--amber);" />
+                <label asp-for="IsActive" class="form-check-label" style="font-size:0.875rem;color:var(--text-secondary);">
+                    Mark as Active Student
+                </label>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn-primary-custom">
+                <i class="bi bi-@(isEdit ? "check-lg" : "person-plus-fill")"></i>
+                @(isEdit ? "Save Changes" : "Add Student")
+            </button>
+            <a asp-action="Index" class="btn-ghost">
+                <i class="bi bi-x-lg"></i> Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
